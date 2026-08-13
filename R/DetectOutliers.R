@@ -10,14 +10,39 @@
 #' @export
 DetectOutliers <- function(n, email = "", key = "")
 {
-  if(key == "")
-  {key <- test_key()}
-  x <- jsonlite::fromJSON(rawToChar(httr::POST("https://api.scientificmicroservices.com/detectoutliers",
-                                                 httr::add_headers('email' = email ,
-                                                                   'key'= key,
-                                                                   'Content-Type' = "application/json"),
-                                                 body = jsonlite::toJSON(n), 
-                                                 encode = 'json')$content))
-  x$position <- x$position +1 #Position is 0-indexed normally
-  return(x)
+  if (key == "") {
+  key <- test_key()
+}
+
+response <- httr::POST(
+  url = "https://api.scientificmicroservices.com/detectoutliers",
+  httr::add_headers(
+    'email' = email,
+    'key' = key,
+    'Content-Type' = "application/json"
+  ),
+  body = jsonlite::toJSON(n), 
+  encode = 'json'
+)
+
+if (httr::http_error(response)) {
+  error_msg <- sprintf("API request failed with HTTP status %s", httr::status_code(response))  
+
+  parsed_error <- try(
+    jsonlite::fromJSON(httr::content(response, as = "text", encoding = "UTF-8")), 
+    silent = TRUE
+  )
+  
+  if (!inherits(parsed_error, "try-error") && !is.null(parsed_error$error)) {
+    error_msg <- sprintf("API Error (%s): %s", httr::status_code(response), parsed_error$error)
+  }
+  
+  stop(error_msg, call. = FALSE)
+}
+
+parsed_text <- httr::content(response, as = "text", encoding = "UTF-8")
+x <- jsonlite::fromJSON(parsed_text)
+x$position <- x$position + 1 # Position is 0-indexed normally in the API
+
+return(x)
 }

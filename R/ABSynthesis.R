@@ -17,10 +17,31 @@ ABSynthesis <- function(successes_base, base_n, successes_variant, variant_n, em
         {key <- test_key()}
     mydata <- data.table::data.table("successes_base"  = successes_base, "trials_base" = base_n, "successes_variant" = successes_variant, "trials_variant" = variant_n)
         jsondataset <- jsonlite::toJSON(mydata)
-        return(jsonlite::fromJSON(rawToChar(httr::POST("https://api.scientificmicroservices.com/absynthesis",
-                                                       httr::add_headers('email' = email ,
-                                                                   'key'= key,
-                                                                   'Content-Type' = "application/json"),
-                                                       body = jsondataset, encode = 'json')$content))
-              )
+    response <- httr::POST("https://api.scientificmicroservices.com/absynthesis",
+                                                    httr::add_headers('email' = email ,
+                                                                'key'= key,
+                                                                'Content-Type' = "application/json"),
+                                                    body = jsondataset, encode = 'json')
+
+if (httr::http_error(response)) {
+  
+  # Default error message
+  error_msg <- sprintf("API request failed with HTTP status %s", httr::status_code(response))  
+
+  parsed_error <- try(
+    jsonlite::fromJSON(httr::content(response, as = "text", encoding = "UTF-8")), 
+    silent = TRUE
+  )
+  
+  if (!inherits(parsed_error, "try-error") && !is.null(parsed_error$error)) {
+    error_msg <- sprintf("API Error (%s): %s", httr::status_code(response), parsed_error$error)
+  }
+  
+  stop(error_msg, call. = FALSE)
+}
+
+parsed_text <- httr::content(response, as = "text", encoding = "UTF-8")
+x <- jsonlite::fromJSON(parsed_text)
+
+return(x)
 }

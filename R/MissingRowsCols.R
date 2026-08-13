@@ -13,14 +13,34 @@ MissingRowsCols <- function(missing_data, email = "", key = "")
 {
   if(key == "")
   {key <- test_key()}
-  x <- jsonlite::fromJSON(rawToChar(httr::POST("https://api.scientificmicroservices.com/missingrowscols",
-                                                 httr::add_headers('email' = email ,
-                                                                   'key'= key,
-                                                                   'Content-Type' = "application/json"),
-                                                 body = jsonlite::toJSON(secure_missing_dataset(missing_data)),
-                                                 encode = 'json')$content))
-x$rows$row <- x$rows$row +1
-return(x)
+  response <- httr::POST("https://api.scientificmicroservices.com/missingrowscols",
+                                                  httr::add_headers('email' = email ,
+                                                                    'key'= key,
+                                                                    'Content-Type' = "application/json"),
+                                                  body = jsonlite::toJSON(secure_missing_dataset(missing_data)),
+                                                  encode = 'json')
+
+  if (httr::http_error(response)) {
+    
+    # Default error message
+    error_msg <- sprintf("API request failed with HTTP status %s", httr::status_code(response))  
+
+    parsed_error <- try(
+      jsonlite::fromJSON(httr::content(response, as = "text", encoding = "UTF-8")), 
+      silent = TRUE
+    )
+    
+    if (!inherits(parsed_error, "try-error") && !is.null(parsed_error$error)) {
+      error_msg <- sprintf("API Error (%s): %s", httr::status_code(response), parsed_error$error)
+    }
+    
+    stop(error_msg, call. = FALSE)
+  }
+
+  parsed_text <- httr::content(response, as = "text", encoding = "UTF-8")
+  x <- jsonlite::fromJSON(parsed_text)
+  x$rows$row <- x$rows$row +1
+  return(x)
 }
 
 
