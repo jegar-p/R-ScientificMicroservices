@@ -169,7 +169,12 @@ use_key <- function(key) {
   do.call(Sys.setenv, args)
 }
 
-test_key <- function() {
+
+#' Authenticate your calls with the Scientific Microservices library
+#'
+#' @description Tests whether an Authentication key is available, and requests one if required.
+#' @export
+authenticate <- function() {
   saved <- get_saved_key()
 
   if (!is.null(saved)) {
