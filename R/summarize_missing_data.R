@@ -1,21 +1,17 @@
 #' Get a report of missing values in a dataframe by row and column
 #'
-#' @description MissingRowsCols takes a dataframe and reports the percentage of missing data by row and column.
+#' @description summarize_missing_data takes a dataframe and reports the percentage of missing data by row and column.
 #' @param missing_data A data.frame with potentially missing data.
-#' @param key The API key received from scientificmicroservices.com . Can be left blank if the value is stored as 'scimicro_key' in .Renviron
-#' @param email The user email provided to receive the API key.
 #' @return A summary of percentage of missing data by row and column.
 #' @examples 
-#' \dontrun{MissingRowsCols(missing_data = data.frame(c(10, 11, 12), c(50, NA, 50), c(NA, NA, 14), c(50, 50, NA)), email = 'info@scientificmicroservices.com')}
+#' \dontrun{summarize_missing_data(missing_data = data.frame(c(10, 11, 12), c(50, NA, 50), c(NA, NA, 14), c(50, 50, NA)))}
 #' @export
-MissingRowsCols <- function(missing_data, email = "", key = "")
+summarize_missing_data <- function(missing_data)
   # Get a summary of the missing data in your dataset by row and column.
 {
-  if(key == "")
-  {key <- test_key()}
-  response <- httr::POST("https://api.scientificmicroservices.com/missingrowscols",
-                                                  httr::add_headers('email' = email ,
-                                                                    'key'= key,
+  key <- test_key()
+  response <- httr::POST("https://api.scientificmicroservices.com/summarize_missing_data",
+                                                  httr::add_headers( "Authorization"  = paste("Bearer", Sys.getenv("SCIMI_TOKEN")),
                                                                     'Content-Type' = "application/json"),
                                                   body = jsonlite::toJSON(secure_missing_dataset(missing_data)),
                                                   encode = 'json')

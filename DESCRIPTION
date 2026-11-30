@@ -1,16 +1,17 @@
 Package: ScientificMicroservices
 Type: Package
-Title: What the Package Does (Title Case)
+Title: Scientific Microservices Data Engineering and Analysis Toolbox
 Version: 0.1.0
 Authors@R: c(
     person(
-      "Jane", "Doe",
-      email = "jane@example.com",
+      "Jegar", "Pitchforth",
+      email = "jegar@scientificmicroservices.com",
       role = c("aut", "cre")
     )
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
+Description: R wrapper for the Scientific Microservices toolbox. 
+    Statistical tools to efficiently and reliably run data analysis, data engineering, and scientific analysis tasks.
+    Data Engineering tools apply common statitical models and provide flags for data engineering workflows. `summarize_missing_data` and `plot_missing_data` can be used to quickly assess missingness. If a column is more than 5% missing, check whether the gaps depend on another column with `detect_missingness_bias` before deleting or imputing. Use meta_analyze_ab_experiments to combine several A/B tests into one verdict (significant is true when p_value <= 0.05) and detect_outliers to flag unusual values.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
@@ -21,5 +22,6 @@ Config/testthat/edition: 3
 Imports: 
     data.table,
     httr,
+    httr2,
     jsonlite,
     utils
