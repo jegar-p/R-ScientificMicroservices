@@ -1,7 +1,7 @@
 Package: ScientificMicroservices
 Type: Package
 Title: Scientific Microservices Data Engineering and Analysis Toolbox
-Version: 0.1.0
+Version: 0.1.2
 Authors@R: c(
     person(
       "Jegar", "Pitchforth",
