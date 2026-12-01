@@ -41,7 +41,7 @@ if (status == 401) return(FALSE)
 NA
 }
 
-authenticate <- function() {
+run_signin <- function() {
   start <- tryCatch({
     req <- httr2::request(API_BASE)
     req <- httr2::req_url_path_append(req, "auth", "start")
@@ -140,7 +140,7 @@ authenticate <- function() {
     cat("No key found. Starting the signin process.\n")
   }
 
-  key <- authenticate()
+  key <- run_signin()
   save_key(key)
   cat("\nSigned in. Your key was saved to ", KEY_FILE, "\n", sep = "")
   invisible(key)
